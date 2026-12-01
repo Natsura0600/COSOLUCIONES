@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Tokens de marca Picture Web Dev.
+ * Tokens de marca CO Soluciones.
  * Negro y hueso de base, con un acento amarillo para lo que tiene que destacar
  * (palabras clave, botón principal, plan destacado, banda de contacto).
  * Para cambiar el acento, editá --accent (relleno) y --accent-ink (texto) en ambos temas.

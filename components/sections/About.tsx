@@ -18,7 +18,7 @@ export function About({ kicker = '06 · El estudio', full = false }: { kicker?: 
           <div className="text-muted mt-6 grid max-w-[62ch] gap-4 md:text-lg">
             <p>
               Soy <strong className="text-fg">{site.founder.name}</strong>, desarrollador web y fundador de
-              Picture Web Dev. Trabajo desde {site.city} con comercios, profesionales e instituciones que
+              {site.name}. Trabajo desde {site.city} con comercios, profesionales e instituciones que
               necesitan una web que funcione, no un folleto más.
             </p>
             <p>

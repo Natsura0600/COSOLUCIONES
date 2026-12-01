@@ -3,7 +3,7 @@ import { site, whatsappUrl } from '@/lib/site';
 
 export const metadata = pageMetadata({
   title: 'Política de privacidad',
-  description: 'Qué datos recolecta Picture Web Dev, para qué los usa y cómo pedir que los borremos.',
+  description: 'Qué datos recolecta CO Soluciones, para qué los usa y cómo pedir que los borremos.',
   path: '/privacidad',
 });
 

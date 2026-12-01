@@ -6,7 +6,7 @@ import { site } from '@/lib/site';
 describe('JSON-LD', () => {
   it('describe la organización y a su fundador', () => {
     const [org, person] = organizationJsonLd();
-    expect(org?.name).toBe('Picture Web Dev');
+    expect(org?.name).toBe('CO Soluciones');
     expect(org?.['@type']).toContain('Organization');
     expect(person?.['@type']).toBe('Person');
     expect(person?.name).toBe(site.founder.name);

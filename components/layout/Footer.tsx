@@ -14,7 +14,7 @@ export function Footer() {
           aria-hidden="true"
           className="footer-giant text-[clamp(2.6rem,10.4vw,9.5rem)] leading-[0.9] font-extrabold tracking-[-0.06em] whitespace-nowrap"
         >
-          <SplitLetters text="Picture Web Dev" />
+          <SplitLetters text={site.name} />
           <span className="text-accent-ink">.</span>
         </p>
       </div>

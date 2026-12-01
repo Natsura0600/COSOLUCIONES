@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Proyectos',
   description:
-    'Casos de estudio de Picture Web Dev: sistemas de turnos, sitios inmobiliarios, institucionales y portales. Qué problema había y cómo lo resolvimos.',
+    'Casos de estudio de CO Soluciones: sistemas de turnos, sitios inmobiliarios, institucionales y portales. Qué problema había y cómo lo resolvimos.',
   path: '/proyectos',
 });
 

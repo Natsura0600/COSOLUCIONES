@@ -1,6 +1,6 @@
 import { brandOg, ogSize } from '@/lib/og';
 
-export const alt = 'Picture Web Dev: páginas web y sistemas para negocios';
+export const alt = 'CO Soluciones: páginas web y sistemas para negocios';
 export const size = ogSize;
 export const contentType = 'image/png';
 

@@ -7,7 +7,7 @@ import { site } from '@/lib/site';
 
 export const metadata = pageMetadata({
   title: 'El estudio',
-  description: `Picture Web Dev es el estudio de ${site.founder.name}, desarrollador web en Luján. Diseño y desarrollo de punta a punta, con trato directo.`,
+  description: `${site.name} es el estudio de ${site.founder.name}, desarrollador web en Luján. Diseño y desarrollo de punta a punta, con trato directo.`,
   path: '/estudio',
 });
 

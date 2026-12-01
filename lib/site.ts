@@ -1,7 +1,7 @@
 /** Datos de la marca y contenido fijo del sitio. Un solo lugar para editarlos. */
 
 export const site = {
-  name: 'Picture Web Dev',
+  name: 'CO Soluciones',
   tagline: 'Technology & Design',
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://picturewebdev.vercel.app').replace(/\/$/, ''),
   description:
@@ -9,7 +9,7 @@ export const site = {
   locale: 'es_AR',
   founder: {
     name: 'Octavio Caricato',
-    role: 'Desarrollador web y fundador de Picture Web Dev',
+    role: 'Desarrollador web y fundador de CO Soluciones',
   },
   city: 'Luján',
   region: 'Buenos Aires',

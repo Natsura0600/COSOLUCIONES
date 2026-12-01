@@ -67,8 +67,8 @@ export async function brandOg({ kicker, title, sub }: { kicker: string; title: s
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span>Picture</span>
-          <span>Web Dev</span>
+          <span>CO</span>
+          <span>Soluciones</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
           <span>Technology</span>

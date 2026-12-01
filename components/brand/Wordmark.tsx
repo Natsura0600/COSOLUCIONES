@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils';
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('label-marca block', className)}>
-      Picture
+      CO
       <br />
-      Web Dev
+      Soluciones
     </span>
   );
 }
