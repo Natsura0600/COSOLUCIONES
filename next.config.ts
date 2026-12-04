@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/proyectos/cornerapp', destination: '/proyectos', permanent: true },
       { source: '/proyectos/keenas-barberia', destination: '/proyectos', permanent: true },
+      { source: '/proyectos/castleton-english', destination: '/proyectos', permanent: true },
     ];
   },
   async rewrites() {

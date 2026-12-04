@@ -109,7 +109,7 @@ export const segments: readonly Segment[] = [
     ],
     examples: [
       { label: 'Quinzo 1', slug: 'quinzo-1' },
-      { label: 'Castleton', slug: 'castleton-english' },
+      { label: 'Estudio Brady', slug: 'estudio-brady' },
     ],
     cta: 'Quiero mi web',
     message: 'Hola, quiero una página web para mi negocio',
