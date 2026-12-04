@@ -128,7 +128,7 @@ export function Solutions({
                     asChild
                     variant="outline"
                     size="sm"
-                    className="col-span-2 w-full sm:col-span-1 sm:col-start-2 sm:w-auto sm:justify-self-start"
+                    className="col-span-2 w-full lg:col-span-1 lg:col-start-2 lg:w-auto lg:justify-self-start"
                   >
                     <a href={whatsappUrl(a.message)} target="_blank" rel="noopener noreferrer">
                       <MessageCircle aria-hidden="true" /> {a.cta}

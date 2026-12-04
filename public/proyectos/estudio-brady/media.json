@@ -1,0 +1,20 @@
+{
+  "images": [
+    {
+      "src": "/proyectos/estudio-brady/desktop.webp",
+      "width": 1600,
+      "height": 1000,
+      "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAoAA4BaJZwAD42QhcyYUBoAAP72S7Ltd0hsjodM2YS79dRkq3Cdu/RM93tfZPUcWYZVeI0wnZBXNfYvx38r41n5J7t0LqEAAA==",
+      "device": "desktop",
+      "alt": "Estudio Brady: vista en computadora"
+    },
+    {
+      "src": "/proyectos/estudio-brady/mobile.webp",
+      "width": 780,
+      "height": 1688,
+      "blur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAQBQCdASoQACMAPulip02pJaOiNVgIASAdCWUAygd4H85AtTsZVyLEZe94r7OYJtgAAP7zfcE79YAN5r1V5CpgSFONhdUoQ/I5q3CcoL2WMcwwtABS+X8/fzVMzaEaAdGX0T+mjFRQB9uPdKkYndVRpeAAWMzCeMdZF9nz7RW3I2qSiv4KXL/f/pPxA3+yK/WtRS8iCUGahGYngAA=",
+      "device": "mobile",
+      "alt": "Estudio Brady: vista en celular"
+    }
+  ]
+}
