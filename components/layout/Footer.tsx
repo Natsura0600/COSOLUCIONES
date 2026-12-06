@@ -45,6 +45,11 @@ export function Footer() {
                   Privacidad
                 </Link>
               </li>
+              <li>
+                <Link href="/legal" className={linkCls}>
+                  Aviso legal
+                </Link>
+              </li>
             </ul>
           </nav>
 

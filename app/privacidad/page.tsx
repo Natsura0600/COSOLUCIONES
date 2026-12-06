@@ -7,7 +7,7 @@ export const metadata = pageMetadata({
   path: '/privacidad',
 });
 
-const UPDATED = '8 de noviembre de 2026';
+const UPDATED = '6 de diciembre de 2026';
 
 export default function PrivacyPage() {
   return (
@@ -30,6 +30,11 @@ export default function PrivacyPage() {
             presupuesto, plazo, la descripción que escribas y los links de referencia.
           </li>
           <li>
+            <strong>Formulario de Google y WhatsApp:</strong> si nos escribís por el formulario de Google o
+            por WhatsApp, esos datos los procesan Google y WhatsApp (Meta) según sus propias políticas de
+            privacidad. Nosotros los usamos solo para responderte.
+          </li>
+          <li>
             <strong>Estadísticas de uso:</strong> usamos Vercel Analytics y Speed Insights, que miden visitas
             y velocidad de carga sin cookies y sin identificarte personalmente.
           </li>
@@ -38,6 +43,13 @@ export default function PrivacyPage() {
             repetidos del formulario y frenar el spam.
           </li>
         </ul>
+
+        <h2>Cookies</h2>
+        <p>
+          Este sitio no usa cookies de publicidad ni de seguimiento, por eso no te pedimos que las aceptes.
+          Solo guardamos en tu navegador si preferís el tema claro u oscuro. El panel de administración usa
+          una cookie de sesión, pero es solo para el equipo y nunca se crea al visitar el sitio.
+        </p>
 
         <h2>Para qué los usamos</h2>
         <p>
@@ -57,6 +69,12 @@ export default function PrivacyPage() {
           respondemos dentro de los 10 días hábiles. Estos derechos están protegidos por la Ley 25.326 de
           Protección de los Datos Personales de Argentina. La Agencia de Acceso a la Información Pública es el
           órgano de control de esa ley.
+        </p>
+
+        <h2>Más información</h2>
+        <p>
+          Los datos del titular y las condiciones de uso del sitio están en el{' '}
+          <a href="/legal">aviso legal</a>.
         </p>
 
         <h2>Cambios</h2>

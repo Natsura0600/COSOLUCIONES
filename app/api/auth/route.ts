@@ -1,4 +1,5 @@
 import { missingAuthEnv } from '@/lib/env';
+import { allowLogin, ipFrom } from '@/lib/ratelimit';
 import { isAdminRequest, SESSION_MAX_AGE, samePassword, sessionCookie, signSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,15 @@ export function GET(req: Request) {
 
 /** Iniciar sesión */
 export async function POST(req: Request) {
+  // Sin detalles de la configuración en la respuesta: quedan solo en los logs del servidor
   const missing = missingAuthEnv();
-  if (missing.length) return json({ error: 'config', missing }, { status: 500 });
+  if (missing.length) {
+    console.error('auth: faltan variables de entorno', missing);
+    return json({ error: 'config' }, { status: 500 });
+  }
+  if (!allowLogin(ipFrom(req.headers))) {
+    return json({ ok: false, error: 'Demasiados intentos. Probá de nuevo en 15 minutos.' }, { status: 429 });
+  }
 
   const body: unknown = await req.json().catch(() => ({}));
   const password =

@@ -3,7 +3,7 @@
 export const site = {
   name: 'CO Soluciones',
   tagline: 'Technology & Design',
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://picturewebdev.vercel.app').replace(/\/$/, ''),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://cosoluciones.vercel.app').replace(/\/$/, ''),
   description:
     'Páginas web, sistemas de turnos y paneles a medida para negocios. Diseño y desarrollo desde Luján, Buenos Aires, para todo el país.',
   locale: 'es_AR',

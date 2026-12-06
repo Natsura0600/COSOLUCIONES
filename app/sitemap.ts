@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/estudio', priority: 0.6 },
     { path: '/contacto', priority: 0.8 },
     { path: '/privacidad', priority: 0.2 },
+    { path: '/legal', priority: 0.2 },
   ];
   return [
     ...pages.map((p) => ({ url: absolute(p.path), lastModified: now, priority: p.priority })),

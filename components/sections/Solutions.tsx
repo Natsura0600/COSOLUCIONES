@@ -40,6 +40,8 @@ export function Solutions({
   /** En /servicios no hace falta el enlace "Ver detalle" (ya estás ahí). */
   detailLink?: boolean;
 }) {
+  // Orden de títulos correcto para lectores de pantalla y Google: h1 → h2, o h2 → h3
+  const CardTitle = headingAs === 'h1' ? 'h2' : 'h3';
   return (
     <section
       id="soluciones"
@@ -68,7 +70,7 @@ export function Solutions({
               className="spot-card rounded-marca border-line bg-surface flex min-w-0 flex-col border p-6 md:p-8"
             >
               <span className="label-marca text-accent-ink">{s.tag}</span>
-              <h3 className="mt-4 text-2xl font-bold tracking-[-0.03em]">{s.title}</h3>
+              <CardTitle className="mt-4 text-2xl font-bold tracking-[-0.03em]">{s.title}</CardTitle>
               <p className="text-muted mt-2 text-[0.9375rem]">{s.for}</p>
               <ul className="border-line mt-6 grid gap-2.5 border-t pt-5 text-[0.9375rem]">
                 {s.items.map((it) => (
@@ -121,7 +123,7 @@ export function Solutions({
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-bold tracking-[-0.02em]">{a.title}</h3>
+                    <CardTitle className="text-lg font-bold tracking-[-0.02em]">{a.title}</CardTitle>
                     <p className="text-muted mt-1 text-[0.9375rem]">{a.text}</p>
                   </div>
                   <Button

@@ -11,9 +11,9 @@ const WINDOW_MS = 10 * 60 * 1000;
  */
 const hits = new Map<string, number[]>();
 
-export function memoryLimit(key: string, now = Date.now()): boolean {
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= LIMIT) {
+export function memoryLimit(key: string, now = Date.now(), limit = LIMIT, windowMs = WINDOW_MS): boolean {
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length >= limit) {
     hits.set(key, recent);
     return false;
   }
@@ -25,4 +25,14 @@ export function memoryLimit(key: string, now = Date.now()): boolean {
 
 export async function allowContact(ip: string): Promise<boolean> {
   return memoryLimit(ip);
+}
+
+/** Login del panel: 8 intentos cada 15 minutos por IP (frena que prueben contraseñas a la fuerza). */
+export function allowLogin(ip: string, now = Date.now()): boolean {
+  return memoryLimit(`login:${ip}`, now, 8, 15 * 60 * 1000);
+}
+
+/** IP del visitante (en Vercel, x-real-ip la pone la plataforma y no se puede falsificar). */
+export function ipFrom(h: Headers): string {
+  return h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'desconocida';
 }

@@ -3,15 +3,14 @@
 import { headers } from 'next/headers';
 import type { ContactState } from '@/lib/contact-state';
 import { createLead } from '@/lib/leads';
-import { allowContact } from '@/lib/ratelimit';
+import { allowContact, ipFrom } from '@/lib/ratelimit';
 import { CONTACT_FIELDS, type ContactField } from '@/lib/contact-options';
 import { contactSchema, isLikelyBot } from '@/lib/schemas';
 
 const FIELDS = CONTACT_FIELDS;
 
 async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'desconocida';
+  return ipFrom(await headers());
 }
 
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
