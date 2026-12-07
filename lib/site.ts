@@ -187,7 +187,7 @@ export const clients = [
     h: 144,
     show: 52,
   },
-  { name: 'Quinzo', slug: 'quinzo-1', logo: '/clientes/quinzo-1.webp', w: 506, h: 144, show: 58 },
+  { name: 'Quinzo', slug: 'quinzo-1', logo: '/clientes/quinzo-1.webp', w: 526, h: 144, show: 60 },
   { name: 'Drop Rugby', slug: 'drop-rugby', logo: '/clientes/drop-rugby.webp', w: 128, h: 144, show: 76 },
   {
     name: 'Estudio Brady',
