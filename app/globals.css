@@ -226,16 +226,6 @@
   transform: scaleX(0);
 }
 
-/* Estrella del hero: un giro lento y continuo mientras no hay interacción */
-@keyframes spin-slow {
-  to {
-    rotate: 360deg;
-  }
-}
-.spin-slow {
-  animation: spin-slow 60s linear infinite;
-}
-
 /* Brillo que cruza el botón principal al pasar el mouse */
 .btn-shine {
   position: relative;
@@ -336,8 +326,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .line-mask > span,
-  .fade-up,
-  .spin-slow {
+  .fade-up {
     animation: none !important;
   }
 }

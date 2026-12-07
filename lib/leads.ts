@@ -49,7 +49,6 @@ export async function createLead(input: ContactInput): Promise<Lead> {
 }
 
 export const listLeads = () => store.list();
-export const getLead = (id: string) => store.get(id);
 export const deleteLead = (id: string) => store.del(id);
 
 export async function updateLead(

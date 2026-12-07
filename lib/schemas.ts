@@ -3,8 +3,6 @@ import { PLAZOS, PRESUPUESTOS, TIPOS, type ContactField as Field } from './conta
 
 /* ---------- Formulario de contacto ---------- */
 
-export { PLAZOS, PRESUPUESTOS, TIPOS } from './contact-options';
-
 const trimmed = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres.`);
 
 export const contactSchema = z.object({

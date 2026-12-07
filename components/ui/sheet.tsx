@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 
 /** Sheet de shadcn/ui (Radix Dialog): foco atrapado, Escape y aria resueltos. */
 export const Sheet = Dialog.Root;
-export const SheetTrigger = Dialog.Trigger;
 export const SheetClose = Dialog.Close;
 export const SheetTitle = Dialog.Title;
 export const SheetDescription = Dialog.Description;
