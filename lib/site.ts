@@ -165,6 +165,40 @@ export const addons = [
   },
 ] as const;
 
+/**
+ * Marcas que confiaron en nosotros (carrusel del inicio). El logo está en public/clientes/ en blanco hueso,
+ * para que todos se vean parejos sobre el negro de la marca; h = alto con el que se muestra (en px).
+ * slug: caso de estudio al que lleva el logo.
+ */
+export const clients = [
+  {
+    name: 'M10 Canchas de Fútbol',
+    slug: 'menotti',
+    logo: '/clientes/menotti.webp',
+    w: 322,
+    h: 144,
+    show: 58,
+  },
+  {
+    name: 'Zona Cero Barbería',
+    slug: 'zona-cero',
+    logo: '/clientes/zona-cero.webp',
+    w: 975,
+    h: 144,
+    show: 52,
+  },
+  { name: 'Quinzo', slug: 'quinzo-1', logo: '/clientes/quinzo-1.webp', w: 524, h: 144, show: 54 },
+  { name: 'Drop Rugby', slug: 'drop-rugby', logo: '/clientes/drop-rugby.webp', w: 128, h: 144, show: 76 },
+  {
+    name: 'Estudio Brady',
+    slug: 'estudio-brady',
+    logo: '/clientes/estudio-brady.webp',
+    w: 777,
+    h: 144,
+    show: 50,
+  },
+] as const;
+
 /** Lo que trae cualquier proyecto (una sola línea en la portada; el detalle está en /servicios). */
 export const always = [
   'Hosting y certificado SSL',
