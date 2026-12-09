@@ -1,5 +1,7 @@
 import {
+  BufferGeometry,
   CanvasTexture,
+  Float32BufferAttribute,
   Group,
   LinearSRGBColorSpace,
   Mesh,
@@ -47,12 +49,25 @@ const BASE_TILT = 0.2;
 const SEED = 20261113;
 
 const VERT = /* glsl */ `
+  uniform float uTime;
+  attribute vec4 aRect;
+  attribute vec2 aMeta; // x: proporción del azulejo, y: retraso de entrada (s)
   varying vec2 vUv;
+  varying vec4 vRect;
+  varying float vAspect;
+  varying float vOpacity;
   varying float vFacing;
+  float easeOut(float x) {
+    float k = 1.0 - clamp(x, 0.0, 1.0);
+    return 1.0 - k * k * k;
+  }
   void main() {
     vUv = uv;
-    vec3 n = normalize(normalMatrix * normal);
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vRect = aRect;
+    vAspect = aMeta.x;
+    vOpacity = easeOut((uTime - aMeta.y) / 0.5);
+    vec3 n = normalize(normalMatrix * position); // en una esfera unitaria la normal es la posición
+    vec4 mv = modelViewMatrix * vec4(position * (0.9 + 0.1 * vOpacity), 1.0);
     vFacing = clamp(dot(n, normalize(-mv.xyz)), 0.0, 1.0);
     gl_Position = projectionMatrix * mv;
   }
@@ -60,25 +75,25 @@ const VERT = /* glsl */ `
 
 const FRAG = /* glsl */ `
   uniform sampler2D uMap;
-  uniform vec4 uRect;
-  uniform float uAspect;
-  uniform float uOpacity;
   uniform vec3 uPaper;
   varying vec2 vUv;
+  varying vec4 vRect;
+  varying float vAspect;
+  varying float vOpacity;
   varying float vFacing;
   float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
   void main() {
-    vec2 size = vec2(uAspect, 1.0);
+    vec2 size = vec2(vAspect, 1.0);
     float d = sdRoundBox((vUv - 0.5) * size, size * 0.5, 0.085);
     float fw = fwidth(d);
     float mask = 1.0 - smoothstep(-1.2 * fw, 1.2 * fw, d);
-    vec3 c = texture2D(uMap, uRect.xy + vUv * uRect.zw).rgb;
-    c = mix(c, uPaper, pow(1.0 - vFacing, 2.2) * 0.62);
-    float a = mask * uOpacity;
+    float a = mask * vOpacity;
     if (a < 0.003) discard;
+    vec3 c = texture2D(uMap, vRect.xy + vUv * vRect.zw).rgb;
+    c = mix(c, uPaper, pow(1.0 - vFacing, 2.2) * 0.62);
     gl_FragColor = vec4(c * a, a);
   }
 `;
@@ -123,9 +138,15 @@ function brandTexture(): CanvasTexture {
   return new CanvasTexture(c);
 }
 
+/** Todos los azulejos que comparten una captura se juntan en una sola malla: un solo dibujo por captura. */
+type Batch = { pos: number[]; uv: number[]; index: number[]; count: number };
+
 type Tile = {
-  mesh: Mesh;
-  material: ShaderMaterial;
+  batch: Batch;
+  first: number; // primer vértice del azulejo dentro de su lote
+  verts: number;
+  aspect: number;
+  rect: [number, number, number, number];
   delay: number;
 };
 
@@ -134,12 +155,22 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
 
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    // Sin antialias de pantalla (los bordes redondeados ya se suavizan en el shader) y sin buffer de profundidad
+    renderer = new WebGLRenderer({
+      canvas,
+      antialias: false,
+      depth: false,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
   } catch {
     document.documentElement.classList.add('no-webgl');
     return () => {};
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Resolución de dibujo: arranca en hasta 1.5x y baja sola si el equipo no llega a ~40 cuadros por segundo
+  const MIN_RATIO = 0.7;
+  let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = LinearSRGBColorSpace; // los colores de las fotos pasan tal cual, igual que en CSS
   renderer.setClearColor(0x000000, 0);
 
@@ -152,8 +183,9 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   scene.add(group);
 
   const paper = { value: readPaper() };
+  const time = { value: reduce ? 1000 : -1 }; // segundos de entrada; 1000 = todo ya visible
   const loader = new TextureLoader();
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
   /* ---------- Texturas ---------- */
   let loaded = 0;
@@ -165,7 +197,8 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
     }
     const t = loader.load(
       s.src,
-      () => {
+      (tex) => {
+        renderer.initTexture(tex); // sube a la GPU ahora, no en el primer cuadro
         loaded += 1;
         if (loaded >= SOURCES.length) onAllLoaded();
       },
@@ -182,7 +215,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   /* ---------- Azulejos ---------- */
   const rnd = seeded(SEED);
   const tiles: Tile[] = [];
-  const geometries: SphereGeometry[] = [];
+  const batches: Batch[] = SOURCES.map(() => ({ pos: [], uv: [], index: [], count: 0 }));
   const totalDeg = BANDS.reduce((a, b) => a + b, 0) + GAP * (BANDS.length - 1);
   let bandTop = (180 - totalDeg) / 2;
   let n = 0;
@@ -243,31 +276,25 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
 
       const geo = new SphereGeometry(
         1,
-        Math.max(6, Math.ceil(phiLen / DEG / 3)),
-        Math.max(6, Math.ceil(thetaLen / DEG / 3)),
+        Math.max(5, Math.ceil(phiLen / DEG / 4)),
+        Math.max(5, Math.ceil(thetaLen / DEG / 4)),
         lon,
         phiLen,
         thetaStart,
         thetaLen,
       );
-      geometries.push(geo);
-      const material = new ShaderMaterial({
-        uniforms: {
-          uMap: { value: textures[i]! },
-          uRect: { value: [x0, 1 - (y0 + ch), cw, ch] },
-          uAspect: { value: aspect },
-          uOpacity: { value: reduce ? 1 : 0 },
-          uPaper: paper,
-        },
-        vertexShader: VERT,
-        fragmentShader: FRAG,
-        transparent: true,
-        premultipliedAlpha: true,
-      });
-      const mesh = new Mesh(geo, material);
-      if (!reduce) mesh.scale.setScalar(0.9);
-      spinner.add(mesh);
-      const tile: Tile = { mesh, material, delay: 0 };
+      const batch = batches[i]!;
+      const first = batch.count;
+      const pos = geo.attributes.position!.array;
+      const uv = geo.attributes.uv!.array;
+      const verts = pos.length / 3;
+      for (let k = 0; k < pos.length; k += 1) batch.pos.push(pos[k]!);
+      for (let k = 0; k < uv.length; k += 1) batch.uv.push(uv[k]!);
+      const idx = geo.index!.array;
+      for (let k = 0; k < idx.length; k += 1) batch.index.push(idx[k]! + first);
+      batch.count += verts;
+      geo.dispose();
+      const tile: Tile = { batch, first, verts, aspect, rect: [x0, 1 - (y0 + ch), cw, ch], delay: 0 };
       tiles.push(tile);
       ringTiles.push({ tile, lon: ((lon % TWO_PI) + TWO_PI) % TWO_PI });
       lon += phiLen + gap;
@@ -285,6 +312,43 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   });
   const sequenceEnd = tiles.reduce((m, t) => Math.max(m, t.delay), 0) + 0.5;
 
+  /* ---------- Una malla por captura ---------- */
+  const geometries: BufferGeometry[] = [];
+  const materials: ShaderMaterial[] = [];
+  batches.forEach((batch, i) => {
+    if (batch.count === 0) return;
+    const rect = new Float32Array(batch.count * 4);
+    const meta = new Float32Array(batch.count * 2);
+    for (const t of tiles) {
+      if (t.batch !== batch) continue;
+      for (let v = 0; v < t.verts; v += 1) {
+        rect.set(t.rect, (t.first + v) * 4);
+        meta[(t.first + v) * 2] = t.aspect;
+        meta[(t.first + v) * 2 + 1] = t.delay;
+      }
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new Float32BufferAttribute(batch.pos, 3));
+    geo.setAttribute('uv', new Float32BufferAttribute(batch.uv, 2));
+    geo.setAttribute('aRect', new Float32BufferAttribute(rect, 4));
+    geo.setAttribute('aMeta', new Float32BufferAttribute(meta, 2));
+    geo.setIndex(batch.index);
+    const material = new ShaderMaterial({
+      uniforms: { uMap: { value: textures[i]! }, uTime: time, uPaper: paper },
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      premultipliedAlpha: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const mesh = new Mesh(geo, material);
+    mesh.frustumCulled = false;
+    spinner.add(mesh);
+    geometries.push(geo);
+    materials.push(material);
+  });
+
   /* ---------- Estado ---------- */
   let rotY = -0.6;
   let tilt = BASE_TILT;
@@ -298,6 +362,8 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   let disposed = false;
   let raf = 0;
   let last = 0;
+  let watched = 0; // cuadros seguidos medidos (los primeros se ignoran: compilación de shaders, subida de texturas)
+  let spent = 0; // milisegundos acumulados en la tanda actual
 
   const apply = (p: number, scaleBoost: number) => {
     group.scale.set(scaleBoost, scaleBoost * (0.22 + 0.78 * p), scaleBoost);
@@ -320,16 +386,9 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
       const p = easeOut(t / 1.1);
       apply(p, 0.42 + 0.58 * p);
       rotY += (1 - p) * (1 - p) * 2.6 * dt;
-      for (const tile of tiles) {
-        const e = easeOut((t - tile.delay) / 0.5);
-        tile.material.uniforms.uOpacity!.value = e;
-        tile.mesh.scale.setScalar(0.9 + 0.1 * e);
-      }
+      time.value = t;
       if (t > Math.max(1.1, sequenceEnd)) {
-        for (const tile of tiles) {
-          tile.material.uniforms.uOpacity!.value = 1;
-          tile.mesh.scale.setScalar(1);
-        }
+        time.value = 1000;
         apply(1, 1);
         introDone = true;
       }
@@ -353,11 +412,29 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
     raf = 0;
     if (disposed) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    if (last) {
+      watched += 1;
+      if (watched > 8) {
+        spent += now - last;
+        if (watched === 8 + 14) {
+          if (spent / 14 > 25 && ratio > MIN_RATIO) {
+            ratio = Math.max(MIN_RATIO, ratio * 0.8);
+            renderer.setPixelRatio(ratio);
+          }
+          watched = 8; // sigue vigilando por tandas de 14 cuadros
+          spent = 0;
+        }
+      }
+    }
     last = now;
     update(dt, now);
     renderer.render(scene, camera);
     if (needsFrames()) raf = requestAnimationFrame(frame);
-    else last = 0;
+    else {
+      last = 0;
+      watched = 0;
+      spent = 0;
+    }
   };
 
   function kick() {
@@ -463,7 +540,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
     io.disconnect();
     mo.disconnect();
     geometries.forEach((g) => g.dispose());
-    tiles.forEach((t) => t.material.dispose());
+    materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
     renderer.dispose();
     renderer.forceContextLoss();

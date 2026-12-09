@@ -34,8 +34,8 @@ export function Hero({ projectCount }: { projectCount: number }) {
           </span>
         </h1>
         <p className="text-muted fade-up mx-auto mt-5 max-w-[56ch] md:mt-6 md:text-lg" style={i(2)}>
-          Páginas que consiguen clientes, turnos online que se toman solos y sistemas a medida. Diseñados y
-          programados desde {site.city}, para negocios de todo el país.
+          Páginas que consiguen clientes, turnos online que se toman solos y sistemas a medida, para negocios
+          de todo el país.
         </p>
         <div className="fade-up mt-7 flex justify-center md:mt-8" style={i(3)}>
           <Button asChild>
