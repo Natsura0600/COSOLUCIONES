@@ -20,16 +20,9 @@ export function Hero({ projectCount }: { projectCount: number }) {
   return (
     <section aria-labelledby="hero-title" className="hero relative isolate overflow-x-clip">
       <div className="wrap pt-24 text-center">
-        <p className="kicker fade-up" style={i(0)}>
-          <span
-            className="bg-accent pulse-dot mr-2 inline-block size-2 rounded-full align-middle"
-            aria-hidden="true"
-          />
-          Diseño y desarrollo web · {site.city}, {site.region}
-        </p>
         <h1
           id="hero-title"
-          className="mx-auto mt-5 max-w-[24ch] text-[clamp(2.1rem,4.7vw,4.4rem)] leading-[1] font-extrabold tracking-[-0.045em] text-balance"
+          className="mx-auto max-w-[24ch] text-[clamp(2.1rem,4.7vw,4.4rem)] leading-[1] font-extrabold tracking-[-0.045em] text-balance"
         >
           <span className="line-mask">
             <span style={i(0)}>Webs y sistemas que hacen</span>
