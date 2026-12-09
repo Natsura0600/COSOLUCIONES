@@ -70,20 +70,6 @@ export function Footer() {
                   />
                 </a>
               </li>
-              <li>
-                <a
-                  href={site.formUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group text-fg inline-flex items-center gap-1.5 font-bold"
-                >
-                  Completar el formulario
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </a>
-              </li>
               <li className="text-muted">Respondemos en {site.responseTime}.</li>
               {site.socials.map((s) => (
                 <li key={s.href}>

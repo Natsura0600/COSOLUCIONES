@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { Button } from '@/components/ui/button';
 import { pageMetadata } from '@/lib/seo';
@@ -42,7 +41,7 @@ export default function ContactPage() {
             ))}
           </ol>
           <div className="border-line mt-10 grid gap-3 border-t pt-6">
-            <p className="kicker">¿Preferís otra vía?</p>
+            <p className="kicker">¿Preferís hablar directo?</p>
             <Button asChild variant="whatsapp" className="justify-self-start">
               <a
                 href={whatsappUrl('Hola, quiero una página web para mi negocio')}
@@ -50,11 +49,6 @@ export default function ContactPage() {
                 rel="noopener noreferrer"
               >
                 WhatsApp {site.whatsapp.display}
-              </a>
-            </Button>
-            <Button asChild variant="outline" className="justify-self-start">
-              <a href={site.formUrl} target="_blank" rel="noopener noreferrer">
-                Completar el formulario <ArrowUpRight aria-hidden="true" />
               </a>
             </Button>
             <p className="text-muted text-sm">

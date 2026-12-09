@@ -7,11 +7,15 @@ import { MobileNav } from './MobileNav';
 import { NavLinks } from './NavLinks';
 import { ThemeToggle } from './ThemeToggle';
 
+/**
+ * Menú fijo. El contenedor deja pasar los clics (pointer-events-none) y solo la barra los recibe: arriba del todo
+ * es completa y a lo ancho; al bajar se transforma en una ventana ovalada flotante (ver .nav-shell en globals.css).
+ */
 export function Header() {
   return (
-    <header className="site-header border-line bg-bg/90 supports-[backdrop-filter]:bg-bg/75 fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md">
-      <div className="header-bar wrap flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
-        <Link href="/" className="flex items-center gap-3" aria-label={`${site.name}, inicio`}>
+    <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-40">
+      <div className="nav-shell pointer-events-auto mx-auto flex items-center justify-between gap-4">
+        <Link href="/" className="nav-logo flex items-center gap-3" aria-label={`${site.name}, inicio`}>
           <Star className="size-8" />
           <Wordmark />
         </Link>

@@ -466,12 +466,7 @@
   }
 }
 
-/* Encabezado y botón flotante de WhatsApp: transiciones suaves */
-.site-header {
-  transition:
-    background-color 0.4s,
-    box-shadow 0.4s;
-}
+/* Botón flotante de WhatsApp: transición suave */
 .wa-float {
   transition:
     opacity 0.35s,
@@ -479,6 +474,64 @@
 }
 .wa-float:hover {
   translate: 0 -2px;
+}
+
+/* ================= Portada: globo de capturas (ver PhotoGlobe) ================= */
+
+.hero-globe {
+  position: relative;
+  margin-top: 3.2rem;
+}
+/* Un resplandor dorado muy suave detrás del globo */
+.hero-globe::before {
+  content: '';
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  z-index: -1;
+  width: min(92vw, 1100px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%);
+  pointer-events: none;
+}
+.globe-wrap {
+  position: relative;
+  width: clamp(300px, 45vw, 860px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.globe-wrap canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y; /* en el celular se sigue pudiendo scrollear hacia abajo */
+}
+.globe-wrap.drag canvas {
+  cursor: grabbing;
+}
+/* Disco de respaldo: solo se ve si el navegador no puede mostrar WebGL */
+.globe-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2d2b27, #121211);
+}
+.no-webgl .globe-fallback {
+  display: block;
+}
+@media (max-width: 820px) {
+  .hero-globe {
+    margin-top: 2.9rem;
+  }
+  .globe-wrap {
+    width: calc(100vw - 24px);
+  }
 }
 
 /* ================= Navegación ================= */
@@ -513,17 +566,60 @@
     opacity 0.25s;
 }
 
-/* Encabezado: al bajar se compacta y el fondo se vuelve más sólido */
-.header-bar {
-  transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+/*
+ * Menú: arriba del todo es completo, a lo ancho y transparente sobre la portada. Al bajar se transforma en una
+ * ventana ovalada flotante, centrada y con fondo difuminado (html[data-scrolled] lo pone ScrollUi).
+ * Solo se animan propiedades con valores en rem o %, así la transición es continua.
+ */
+.nav-shell {
+  --pad: clamp(1rem, 5vw, 4.5rem);
+  width: 100%;
+  max-width: 86.5rem;
+  height: 4rem;
+  margin-top: 0;
+  padding-inline: var(--pad);
+  border: 1px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: 0 0 0 transparent;
+  transition:
+    width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    max-width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    margin-top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    padding 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-radius 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.45s,
+    border-color 0.45s,
+    box-shadow 0.6s,
+    backdrop-filter 0.6s;
 }
-
-html[data-scrolled] .header-bar {
-  height: 3.75rem;
+@media (min-width: 768px) {
+  .nav-shell {
+    height: 4.5rem;
+  }
 }
-html[data-scrolled] header:has(.header-bar) {
-  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
-  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.6);
+html[data-scrolled] .nav-shell {
+  width: calc(100% - 1.5rem);
+  max-width: 56rem;
+  height: 3.5rem;
+  margin-top: 0.75rem;
+  padding-inline: 0.85rem 0.6rem;
+  border-radius: 1.75rem;
+  border-color: color-mix(in srgb, var(--fg) 14%, transparent);
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    0 18px 50px -22px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* En la ventana ovalada el logo se achica un poco para que entre todo el menú */
+.nav-shell .nav-logo svg {
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-scrolled] .nav-shell .nav-logo svg {
+  width: 1.75rem;
 }
 
 /* Botón "volver arriba": entra deslizándose y su anillo se completa con el scroll */

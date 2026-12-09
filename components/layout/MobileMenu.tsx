@@ -35,11 +35,6 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
               WhatsApp {site.whatsapp.display}
             </a>
           </Button>
-          <Button asChild variant="outline">
-            <a href={site.formUrl} target="_blank" rel="noopener noreferrer">
-              Completá el formulario
-            </a>
-          </Button>
           <ThemeToggle className="self-start" />
         </div>
       </SheetContent>

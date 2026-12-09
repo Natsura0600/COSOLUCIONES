@@ -30,9 +30,8 @@ export default function PrivacyPage() {
             presupuesto, plazo, la descripción que escribas y los links de referencia.
           </li>
           <li>
-            <strong>Formulario de Google y WhatsApp:</strong> si nos escribís por el formulario de Google o
-            por WhatsApp, esos datos los procesan Google y WhatsApp (Meta) según sus propias políticas de
-            privacidad. Nosotros los usamos solo para responderte.
+            <strong>WhatsApp:</strong> si nos escribís por WhatsApp, esos datos los procesa WhatsApp (Meta)
+            según su propia política de privacidad. Nosotros los usamos solo para responderte.
           </li>
           <li>
             <strong>Estadísticas de uso:</strong> usamos Vercel Analytics y Speed Insights, que miden visitas

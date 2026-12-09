@@ -18,7 +18,6 @@ export const site = {
     display: '+54 9 11 5249-5689',
     number: '5491152495689',
   },
-  formUrl: 'https://forms.gle/4CQdifqFRH7pmBdU9',
   /** Cargá acá tus redes cuando quieras mostrarlas (footer, contacto y JSON-LD). */
   socials: [] as ReadonlyArray<{ label: string; href: string }>,
   responseTime: 'menos de 24 horas',
