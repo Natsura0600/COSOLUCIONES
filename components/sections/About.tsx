@@ -22,7 +22,7 @@ export function About({ kicker = '06 · El estudio', full = false }: { kicker?: 
             />
             <div className="rounded-marca bg-surface relative overflow-hidden">
               <Image
-                src="/octavio.webp"
+                src="/octavio-2.webp"
                 alt={`${site.founder.name}, fundador de ${site.name}`}
                 width={720}
                 height={900}
