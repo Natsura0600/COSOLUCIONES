@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { Star } from '@/components/brand/Star';
-import { Wordmark } from '@/components/brand/Wordmark';
+import { WordmarkInline } from '@/components/brand/Wordmark';
+import { SantaHat } from '@/components/seasonal/SantaHat';
 import { Button } from '@/components/ui/button';
+import { christmas } from '@/lib/season';
 import { site, whatsappUrl } from '@/lib/site';
 import { MobileNav } from './MobileNav';
 import { NavLinks } from './NavLinks';
@@ -16,8 +18,11 @@ export function Header() {
     <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-40">
       <div className="nav-shell pointer-events-auto mx-auto flex items-center justify-between gap-4">
         <Link href="/" className="nav-logo flex items-center gap-3" aria-label={`${site.name}, inicio`}>
-          <Star className="size-8" />
-          <Wordmark />
+          <span className="relative inline-flex">
+            <Star className="size-8" />
+            {christmas ? <SantaHat className="nav-hat" /> : null}
+          </span>
+          <WordmarkInline />
         </Link>
         <nav aria-label="Principal" className="hidden md:block">
           <NavLinks indicator className="flex items-center gap-1 text-sm font-semibold" />

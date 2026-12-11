@@ -862,3 +862,113 @@ details[open]::details-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Fiestas (se apaga con `christmas = false` en lib/season.ts) ---------- */
+.xmas-snow {
+  --snow: #fff;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+html:not(.dark) .xmas-snow {
+  --snow: #9fb6d1;
+}
+.xmas-snow i {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--snow);
+  opacity: var(--o);
+  will-change: transform;
+  animation: xmas-fall var(--d) linear var(--t) infinite;
+}
+@keyframes xmas-fall {
+  from {
+    transform: translate3d(0, -6vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--w), 50vh, 0);
+  }
+  to {
+    transform: translate3d(0, 106vh, 0);
+  }
+}
+
+.xmas-lights {
+  position: absolute;
+  inset-inline: 0;
+  top: 4rem;
+  z-index: 30;
+  display: flex;
+  height: 1.6rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .xmas-lights {
+    top: 4.5rem;
+  }
+}
+.xmas-lights > span {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--fg) 38%, transparent);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+@media (max-width: 640px) {
+  .xmas-lights > span:nth-child(n + 11) {
+    display: none;
+  }
+}
+.xmas-lights b {
+  position: absolute;
+  bottom: -0.3rem;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.8rem;
+  margin-left: -0.275rem;
+  border-radius: 50% 50% 55% 55%;
+  background: var(--c);
+  box-shadow:
+    0 0 0.55rem 0.1rem color-mix(in srgb, var(--c) 70%, transparent),
+    0 0 1.4rem 0.2rem color-mix(in srgb, var(--c) 35%, transparent);
+  animation: xmas-twinkle 2.6s ease-in-out var(--t) infinite;
+}
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.nav-hat {
+  position: absolute;
+  top: -0.7rem;
+  right: -0.55rem;
+  width: 1.5rem;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+html[data-scrolled] .nav-shell .nav-hat {
+  width: 1.25rem;
+  top: -0.55rem;
+  right: -0.45rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow {
+    display: none;
+  }
+  .xmas-lights b {
+    animation: none;
+  }
+}

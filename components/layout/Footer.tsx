@@ -2,6 +2,7 @@ import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { Tagline, Wordmark } from '@/components/brand/Wordmark';
 import { SplitLetters } from '@/components/motion/SplitLetters';
+import { christmas } from '@/lib/season';
 import { nav, site, whatsappUrl } from '@/lib/site';
 
 export function Footer() {
@@ -18,6 +19,12 @@ export function Footer() {
           <span className="text-accent-ink">.</span>
         </p>
       </div>
+
+      {christmas ? (
+        <p className="wrap text-accent-ink mt-8 text-sm font-bold md:mt-10">
+          Felices fiestas de parte de {site.name}. Que el año que viene venga con proyectos grandes.
+        </p>
+      ) : null}
 
       <div className="wrap mt-12 md:mt-16">
         <div className="border-line grid gap-10 border-t pt-10 sm:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr]">
