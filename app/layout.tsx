@@ -9,7 +9,6 @@ import { PointerFx } from '@/components/motion/PointerFx';
 import { ScrollUi } from '@/components/layout/ScrollUi';
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
 import { Providers } from '@/components/providers';
-import { Lights } from '@/components/seasonal/Lights';
 import { Snow } from '@/components/seasonal/Snow';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { christmas } from '@/lib/season';
@@ -85,12 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <Providers>
           <Header />
-          {christmas ? (
-            <>
-              <Lights />
-              <Snow />
-            </>
-          ) : null}
+          {christmas ? <Snow /> : null}
           <main id="contenido" tabIndex={-1} className="pt-16 outline-none md:pt-[4.5rem]">
             {children}
           </main>

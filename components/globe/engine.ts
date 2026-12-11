@@ -1,11 +1,11 @@
 import {
   BufferGeometry,
-  CanvasTexture,
   Float32BufferAttribute,
   Group,
   LinearSRGBColorSpace,
   Mesh,
   PerspectiveCamera,
+  Points,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -13,7 +13,7 @@ import {
   TextureLoader,
   WebGLRenderer,
 } from 'three';
-import { STAR_PATH } from '@/components/brand/Star';
+import { christmas } from '@/lib/season';
 
 /**
  * Globo de fotos: una esfera armada con azulejos curvos de esquinas redondeadas. Cada azulejo muestra un
@@ -24,7 +24,7 @@ import { STAR_PATH } from '@/components/brand/Star';
  * - Con "reducir movimiento" aparece ya armada, sin entrada ni giro por scroll (el arrastre sigue funcionando).
  */
 
-type Source = { kind: 'img'; src: string; w: number; h: number } | { kind: 'brand' };
+type Source = { kind: 'img'; src: string; w: number; h: number } | { kind: 'brand'; src: string };
 
 /** Capturas livianas (public/globo). Se intercalan escritorio y celular; el último es el azulejo dorado. */
 const SOURCES: Source[] = [
@@ -38,7 +38,7 @@ const SOURCES: Source[] = [
   { kind: 'img', src: '/globo/quinzo-1-m.webp', w: 512, h: 1108 },
   { kind: 'img', src: '/globo/estudio-brady-d.webp', w: 1024, h: 640 },
   { kind: 'img', src: '/globo/drop-rugby-m.webp', w: 512, h: 1108 },
-  { kind: 'brand' },
+  { kind: 'brand', src: '/globo/logo-navidad.webp' },
 ];
 
 const DEG = Math.PI / 180;
@@ -98,6 +98,46 @@ const FRAG = /* glsl */ `
   }
 `;
 
+/** Guirnalda de luces: puntos con brillo que se ven solo del lado de la esfera que da a cámara. */
+const G_VERT = /* glsl */ `
+  uniform float uClock;
+  uniform float uPx;
+  uniform float uShow;
+  attribute vec3 aColor;
+  attribute float aSize;
+  attribute float aPhase; // < 0: tramo de cable; >= 0: foco (fase del parpadeo)
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vWire;
+  void main() {
+    vec3 n = normalize(normalMatrix * position);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float facing = dot(n, normalize(-mv.xyz));
+    float vis = smoothstep(0.0, 0.22, facing);
+    float tw = aPhase < 0.0 ? 1.0 : 0.62 + 0.38 * sin(uClock * 2.4 + aPhase);
+    vAlpha = vis * tw * uShow;
+    vColor = aColor;
+    vWire = aPhase < 0.0 ? 1.0 : 0.0;
+    gl_PointSize = aSize * uPx;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const G_FRAG = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vWire;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    float core = 1.0 - smoothstep(0.2, 0.3, d);
+    float a = vWire > 0.5 ? (1.0 - smoothstep(0.55, 1.0, d)) * 0.9 : clamp(core + exp(-d * d * 4.5) * 0.95, 0.0, 1.0);
+    a *= vAlpha;
+    vec3 c = mix(vColor, vec3(1.0), vWire > 0.5 ? 0.0 : core * 0.55);
+    gl_FragColor = vec4(c * a, a);
+  }
+`;
+
 /** Generador pseudoaleatorio fijo (Park–Miller): el globo sale igual en cada visita. */
 function seeded(seed: number) {
   let s = seed;
@@ -119,23 +159,6 @@ function readPaper(): [number, number, number] {
     parseInt(hex.slice(2, 4), 16) / 255,
     parseInt(hex.slice(4, 6), 16) / 255,
   ];
-}
-
-/** Azulejo dorado de la marca: fondo amarillo y la estrella en negro. */
-function brandTexture(): CanvasTexture {
-  const size = 512;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  if (ctx) {
-    ctx.fillStyle = '#ffc21a';
-    ctx.fillRect(0, 0, size, size);
-    const k = (0.62 * size) / 898;
-    ctx.setTransform(k, 0, 0, k, (size - 898 * k) / 2 - 538.5 * k, (size - 898 * k) / 2 - 395 * k);
-    ctx.fillStyle = '#0a0a0a';
-    ctx.fill(new Path2D(STAR_PATH), 'evenodd');
-  }
-  return new CanvasTexture(c);
 }
 
 /** Todos los azulejos que comparten una captura se juntan en una sola malla: un solo dibujo por captura. */
@@ -175,7 +198,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(((2 * Math.asin(1 / 3.7)) / DEG) * 1.015, 1, 0.1, 20);
+  const camera = new PerspectiveCamera(((2 * Math.asin(1 / 3.7)) / DEG) * 1.075, 1, 0.1, 20);
   camera.position.z = 3.7;
   const group = new Group(); // posición y escala (entrada)
   const spinner = new Group(); // giro y cabeceo
@@ -191,10 +214,6 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   let loaded = 0;
   let onAllLoaded: () => void = () => {};
   const textures: Texture[] = SOURCES.map((s) => {
-    if (s.kind === 'brand') {
-      loaded += 1;
-      return brandTexture();
-    }
     const t = loader.load(
       s.src,
       (tex) => {
@@ -271,8 +290,23 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
         cw *= k;
         ch *= k;
       }
-      const x0 = src.kind === 'brand' ? (1 - cw) / 2 : 0.035 + rnd() * Math.max(0, 0.93 - cw);
-      const y0 = src.kind === 'brand' ? (1 - ch) / 2 : 0.035 + rnd() * Math.max(0, 0.93 - ch);
+      let x0 = 0;
+      let y0 = 0;
+      if (src.kind === 'brand') {
+        // El logo con gorro: se muestra siempre completo (gorro y estrella), centrado un poco arriba
+        let h = Math.max(0.62, 0.62 / aspect);
+        let w = h * aspect;
+        const k = Math.min(1, 1 / w, 1 / h);
+        w *= k;
+        h *= k;
+        cw = w;
+        ch = h;
+        x0 = Math.min(1 - w, Math.max(0, 0.47 - w / 2));
+        y0 = Math.min(1 - h, Math.max(0, 0.43 - h / 2));
+      } else {
+        x0 = 0.035 + rnd() * Math.max(0, 0.93 - cw);
+        y0 = 0.035 + rnd() * Math.max(0, 0.93 - ch);
+      }
 
       const geo = new SphereGeometry(
         1,
@@ -349,6 +383,67 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
     materials.push(material);
   });
 
+  /* ---------- Guirnalda de luces alrededor del globo (gira con él) ---------- */
+  const clock = { value: 0 };
+  const show = { value: reduce ? 1 : 0 };
+  const px = { value: ratio };
+  const WIRE = 1500;
+  const BULBS = 44;
+  const TURNS = 2.6;
+  const TH0 = 30 * DEG;
+  const TH1 = 150 * DEG;
+  const PALETTE: [number, number, number][] = [
+    [1, 0.3, 0.24],
+    [1, 0.76, 0.1],
+    [0.37, 0.88, 0.56],
+    [0.35, 0.66, 1],
+    [1, 0.95, 0.82],
+  ];
+  const gCount = WIRE + BULBS;
+  const gPos = new Float32Array(gCount * 3);
+  const gCol = new Float32Array(gCount * 3);
+  const gSize = new Float32Array(gCount);
+  const gPhase = new Float32Array(gCount);
+  const place = (k: number, s: number, hang: number, radius: number) => {
+    const sag = 0.05 * Math.sin(Math.PI * ((s * BULBS) % 1)); // el cable cae entre foco y foco
+    const theta = TH0 + (TH1 - TH0) * s + sag + hang;
+    const lon = s * TURNS * TWO_PI;
+    gPos[k * 3] = radius * Math.sin(theta) * Math.cos(lon);
+    gPos[k * 3 + 1] = radius * Math.cos(theta);
+    gPos[k * 3 + 2] = radius * Math.sin(theta) * Math.sin(lon);
+  };
+  for (let w = 0; w < WIRE; w += 1) {
+    place(w, w / (WIRE - 1), 0, 1.03);
+    gCol.set([0.25, 0.68, 0.43], w * 3);
+    gSize[w] = 3.4;
+    gPhase[w] = -1;
+  }
+  for (let b = 0; b < BULBS; b += 1) {
+    const k = WIRE + b;
+    place(k, (b + 0.5) / BULBS, 0.022, 1.045);
+    gCol.set(PALETTE[b % PALETTE.length]!, k * 3);
+    gSize[k] = 46;
+    gPhase[k] = b * 1.7;
+  }
+  const garlandGeo = new BufferGeometry();
+  garlandGeo.setAttribute('position', new Float32BufferAttribute(gPos, 3));
+  garlandGeo.setAttribute('aColor', new Float32BufferAttribute(gCol, 3));
+  garlandGeo.setAttribute('aSize', new Float32BufferAttribute(gSize, 1));
+  garlandGeo.setAttribute('aPhase', new Float32BufferAttribute(gPhase, 1));
+  const garlandMat = new ShaderMaterial({
+    uniforms: { uClock: clock, uPx: px, uShow: show },
+    vertexShader: G_VERT,
+    fragmentShader: G_FRAG,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const garland = new Points(garlandGeo, garlandMat);
+  garland.frustumCulled = false;
+  garland.renderOrder = 1;
+  if (christmas) spinner.add(garland);
+
   /* ---------- Estado ---------- */
   let rotY = -0.6;
   let tilt = BASE_TILT;
@@ -362,6 +457,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   let disposed = false;
   let raf = 0;
   let last = 0;
+  let idle = 0;
   let watched = 0; // cuadros seguidos medidos (los primeros se ignoran: compilación de shaders, subida de texturas)
   let spent = 0; // milisegundos acumulados en la tanda actual
 
@@ -387,8 +483,10 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
       apply(p, 0.42 + 0.58 * p);
       rotY += (1 - p) * (1 - p) * 2.6 * dt;
       time.value = t;
+      show.value = Math.min(1, Math.max(0, (t - (sequenceEnd - 0.4)) / 0.8));
       if (t > Math.max(1.1, sequenceEnd)) {
         time.value = 1000;
+        show.value = 1;
         apply(1, 1);
         introDone = true;
       }
@@ -420,6 +518,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
           if (spent / 14 > 25 && ratio > MIN_RATIO) {
             ratio = Math.max(MIN_RATIO, ratio * 0.8);
             renderer.setPixelRatio(ratio);
+            px.value = ratio;
           }
           watched = 8; // sigue vigilando por tandas de 14 cuadros
           spent = 0;
@@ -427,6 +526,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
       }
     }
     last = now;
+    clock.value = (now / 1000) % 1000;
     update(dt, now);
     renderer.render(scene, camera);
     if (needsFrames()) raf = requestAnimationFrame(frame);
@@ -434,6 +534,13 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
       last = 0;
       watched = 0;
       spent = 0;
+      // Quieto pero a la vista: se redibuja unas 9 veces por segundo solo para que titilen las luces
+      if (christmas && !reduce && visible && introDone) {
+        idle = window.setTimeout(() => {
+          idle = 0;
+          kick();
+        }, 110);
+      }
     }
   };
 
@@ -530,6 +637,7 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
   return () => {
     disposed = true;
     window.clearTimeout(failsafe);
+    window.clearTimeout(idle);
     cancelAnimationFrame(raf);
     window.removeEventListener('scroll', onScroll);
     canvas.removeEventListener('pointerdown', onDown);
@@ -540,6 +648,8 @@ export function startGlobe(wrap: HTMLElement, canvas: HTMLCanvasElement): () => 
     io.disconnect();
     mo.disconnect();
     geometries.forEach((g) => g.dispose());
+    garlandGeo.dispose();
+    garlandMat.dispose();
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
     renderer.dispose();

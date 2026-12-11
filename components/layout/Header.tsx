@@ -1,7 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Star } from '@/components/brand/Star';
 import { WordmarkInline } from '@/components/brand/Wordmark';
-import { SantaHat } from '@/components/seasonal/SantaHat';
 import { Button } from '@/components/ui/button';
 import { christmas } from '@/lib/season';
 import { site, whatsappUrl } from '@/lib/site';
@@ -20,7 +20,9 @@ export function Header() {
         <Link href="/" className="nav-logo flex items-center gap-3" aria-label={`${site.name}, inicio`}>
           <span className="relative inline-flex">
             <Star className="size-8" />
-            {christmas ? <SantaHat className="nav-hat" /> : null}
+            {christmas ? (
+              <Image src="/brand/gorro.webp" alt="" width={240} height={168} className="nav-hat" />
+            ) : null}
           </span>
           <WordmarkInline />
         </Link>
